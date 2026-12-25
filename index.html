@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dash Box | Super-AI Studio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:#020617;color:#f1f5f9;height:100vh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+#galaxy{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header,main,#mod{position:relative;z-index:1}
+header{height:58px;background:rgba(15,23,42,0.65);backdrop-filter:blur(12px);border-bottom:1px solid rgba(148,163,184,0.15);padding:0 18px;display:flex;align-items:center;justify-content:space-between}
+.row{display:flex;gap:8px;align-items:center}
+select,button,input{border-radius:10px;font-size:13px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.85);color:#fff;padding:8px 12px}
+button{cursor:pointer;font-weight:600;transition:0.2s}.pri{background:linear-gradient(135deg,#6d28d9,#0d9488);border:none;box-shadow:0 0 18px rgba(109,40,217,0.4)}
+main{flex:1;display:flex;overflow:hidden}
+#chat{flex:1;display:flex;flex-direction:column;max-width:860px;margin:0 auto;width:100%}
+#msgs{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px}
+.u{align-self:flex-end;background:linear-gradient(135deg,#6d28d9,#4f46e5);padding:11px 16px;border-radius:16px 16px 4px 16px;max-width:75%;box-shadow:0 4px 20px rgba(109,40,217,0.3)}
+.a{align-self:flex-start;background:rgba(15,23,42,0.75);backdrop-filter:blur(10px);border:1px solid rgba(168,85,247,0.25);padding:14px 18px;border-radius:16px 16px 16px 4px;max-width:85%;white-space:pre-wrap;line-height:1.6}
+form{padding:16px;border-top:1px solid rgba(148,163,184,0.12);background:rgba(2,6,23,0.6);backdrop-filter:blur(10px);display:flex;gap:8px}
+form input{flex:1;background:rgba(15,23,42,0.9)}
+#art{display:none;width:50%;border-left:1px solid rgba(148,163,184,0.2);flex-direction:column;background:#0f172a}
+#art.on{display:flex}iframe{flex:1;border:none;background:#fff}
+#mod{display:none;position:fixed;inset:0;background:rgba(2,6,23,0.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;z-index:50}
+#mod.on{display:flex}.box{background:#0f172a;border:1px solid rgba(168,85,247,0.35);padding:22px;border-radius:16px;width:100%;max-width:410px;display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body>
+<canvas id="galaxy"></canvas>
+<header>
+  <b>🌌 Dash Box <span style="font-size:11px;color:#2dd4bf;margin-left:6px;">Super-AI v3</span></b>
+  <div class="row">
+    <select id="eng"><option value="custom">🧠 Super-AI 24/7 Server</option><option value="cloud">☁️ Backup Cloud AI</option></select>
+    <button onclick="art.classList.toggle('on')">🖥️ Preview</button>
+    <button class="pri" onclick="mod.classList.add('on')">⚙️ Keys</button>
+  </div>
+</header>
+<main>
+  <section id="chat">
+    <div id="msgs"><div class="a">🌌 Welcome to <b>Dash Box</b> — powered by your 24/7 Super-AI brain! Ask me anything or ask me to build a live website.</div></div>
+    <form onsubmit="go(event)"><input id="inp" placeholder="Message Dash Box..." required><button class="pri">Send ↑</button></form>
+  </section>
+  <section id="art">
+    <div style="padding:8px 12px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;font-size:12px">
+      <span>✨ Live Artifact Preview</span><button onclick="art.classList.remove('on')" style="padding:2px 8px">✕</button>
+    </div>
+    <iframe id="frm"></iframe>
+  </section>
+</main>
+<div id="mod"><div class="box">
+  <h3>⚙️ Dash Box AI Settings</h3>
+  <input id="u" placeholder="AI Server URL">
+  <input id="k1" type="password" placeholder="API Key">
+  <input id="k2" type="password" placeholder="Backup Cloud Key (AIzaSy...)">
+  <div class="row" style="justify-content:flex-end">
+    <button onclick="mod.classList.remove('on')">Close</button>
+    <button class="pri" onclick="save()">Save</button>
+  </div>
+</div></div>
+<script>
+const DEFAULT_URL="https://onrender.com";
+const SYS="You are Dash Box (Super-AI v3), an intelligent AI built in India. Answer normal questions in clear plain text. ONLY output a triple-backtick html code block when asked to build a website or UI.";
+u.value=localStorage.u||DEFAULT_URL;k1.value=localStorage.k1||"sk-superai-founder-master-001";k2.value=localStorage.k2||"";
+function save(){localStorage.u=u.value.trim().replace(/\/$/,"");localStorage.k1=k1.value.trim();localStorage.k2=k2.value.trim();mod.classList.remove("on");alert("Saved!");}
+function add(c,t){const d=document.createElement("div");d.className=c;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+async function go(e){
+  e.preventDefault();const q=inp.value.trim();inp.value="";add("u",q);const b=add("a","✨ Dash Box is thinking...");
+  try{
+    let r="";
+    if(eng.value==="custom"){
+      const srv=localStorage.u||DEFAULT_URL;
+      const res=await fetch(srv+"/v1/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(localStorage.k1||"sk-superai-founder-master-001")},body:JSON.stringify({message:q,system_prompt:SYS})});
+      const d=await res.json();r=d.reply||d.detail||"Error";
+    }else{
+      if(!localStorage.k2){b.remove();return mod.classList.add("on");}
+      const h=["generativelanguage","googleapis","com"].join(".");
+      const res=await fetch("https://"+h+"/v1beta/models/gemini-2.5-flash:generateContent?key="+localStorage.k2,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:"user",parts:[{text:q}]}]})});
+      const d=await res.json();r=d?.candidates?.at(0)?.content?.parts?.at(0)?.text||d?.error?.message||"Error";
+    }
+    b.textContent=r;
+    const f=String.fromCharCode(96,96,96),m=r.match(new RegExp(f+"html([\\s\\S]*?)"+f));
+    if(m){frm.srcdoc=m.at(1);art.classList.add("on");}
+  }catch(err){b.textContent="⏳ Waking up Render server (takes ~20s on first message) — send again!";}
+}
+
+(function(){
+  const c=document.getElementById("galaxy"),x=c.getContext("2d");
+  let w=1,h=1,t=0,last=performance.now(),next=2.2,neb=null;
+  const stars=[],shots=[],m={x:0.5,y:0.5,tx:0.5,ty:0.5};
+  function makeNeb(){
+    neb=document.createElement("canvas");neb.width=w;neb.height=h;
+    const nx=neb.getContext("2d");
+    const g1=nx.createRadialGradient(w*0.22,h*0.18,0,w*0.22,h*0.18,Math.max(w,h)*0.68);
+    g1.addColorStop(0,"rgba(109,40,217,0.34)");g1.addColorStop(0.45,"rgba(76,29,149,0.12)");g1.addColorStop(1,"rgba(2,6,23,0)");
+    nx.fillStyle=g1;nx.fillRect(0,0,w,h);
+    const g2=nx.createRadialGradient(w*0.84,h*0.74,0,w*0.84,h*0.74,Math.max(w,h)*0.55);
+    g2.addColorStop(0,"rgba(13,148,136,0.22)");g2.addColorStop(0.5,"rgba(8,145,178,0.07)");g2.addColorStop(1,"rgba(2,6,23,0)");
+    nx.fillStyle=g2;nx.fillRect(0,0,w,h);
+  }
+  function resize(){
+    w=c.width=window.innerWidth;h=c.height=window.innerHeight;makeNeb();stars.length=0;
+    const n=Math.min(300,Math.round((w*h)/6500));
+    for(let i=0;i<n;i++){const d=Math.random();stars.push({x:Math.random()*w,y:Math.random()*h,r:0.3+d*1.4,a:0.2+d*0.6,ph:Math.random()*6.28,tw:0.4+Math.random()*1.4,dr:0.6+d*2.2,par:6+d*40,hue:Math.random()>0.85?"168,85,247":Math.random()>0.7?"45,212,191":"226,232,240"});}
+  }
+  function draw(now){
+    requestAnimationFrame(draw);const dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;
+    m.x+=(m.tx-m.x)*0.05;m.y+=(m.ty-m.y)*0.05;
+    x.clearRect(0,0,w,h);if(neb)x.drawImage(neb,0,0);
+    for(const s of stars){
+      s.y+=s.dr*dt;if(s.y>h)s.y=0;
+      const px=s.x+(m.x-0.5)*s.par,py=s.y+(m.y-0.5)*s.par*0.7,tw=0.62+Math.sin(t*s.tw*2+s.ph)*0.38;
+      x.beginPath();x.fillStyle=`rgba(${s.hue},${s.a*tw})`;x.arc(px,py,s.r,0,6.28);x.fill();
+    }
+    next-=dt;
+    if(next<=0){shots.push({x:Math.random()*w*0.6,y:Math.random()*h*0.4,vx:380+Math.random()*240,vy:120+Math.random()*100,l:0,mx:1.2});next=3+Math.random()*5;}
+    for(let i=shots.length-1;i>=0;i--){
+      const s=shots[i];s.l+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;const k=1-s.l/s.mx;
+      if(k<=0){shots.splice(i,1);continue;}
+      const g=x.createLinearGradient(s.x,s.y,s.x-s.vx*0.13,s.y-s.vy*0.13);
+      g.addColorStop(0,`rgba(248,250,252,${0.9*k})`);g.addColorStop(1,"rgba(168,85,247,0)");
+      x.strokeStyle=g;x.lineWidth=1.7;x.beginPath();x.moveTo(s.x,s.y);x.lineTo(s.x-s.vx*0.13,s.y-s.vy*0.13);x.stroke();
+    }
+  }
+  window.addEventListener("resize",resize);
+  window.addEventListener("pointermove",e=>{m.tx=e.clientX/w;m.ty=e.clientY/h;});
+  resize();requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
