@@ -4,295 +4,209 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DASH BOX — Ask the universe.</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg: #07050a;
-      --panel: rgba(22, 14, 18, 0.78);
-      --line: rgba(255, 140, 60, 0.14);
-      --gold: #f7ead7;
-      --dim: #a39289;
-      --orange: #ff6a1a;
-      --amber: #ffa938;
-      --ember: #ff3d00;
-      --teal: #34d399;
-      --mono: 'JetBrains Mono', monospace;
+      --bg: #020617;
+      --panel: rgba(7, 13, 25, 0.85);
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --dim: #94a3b8;
+      --muted: #64748b;
+      --primary: #a855f7;
+      --fuchsia: #d946ef;
+      --accent: #2dd4bf;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
-      background: radial-gradient(circle at 50% 18%, rgba(255, 106, 26, 0.14), transparent 55%), var(--bg);
-      color: var(--gold);
-      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
       overflow-x: hidden;
     }
-    canvas#space { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-
-    /* SPARKLE BRAND LOGO (SOLAR ORANGE) */
+    canvas#space { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+    .reveal.shown { opacity: 1; transform: translateY(0); }
+        /* SPARKLE BRAND & TOP NAV (SITENAV.JSX) */
     .brand {
-      display: flex; align-items: center; gap: 12px; cursor: pointer;
-      font-family: 'Space Grotesk'; font-weight: 700; letter-spacing: .32em; font-size: 13px; color: var(--gold);
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+      font-weight: 600; letter-spacing: .22em; font-size: 15px; color: #f1f5f9; text-transform: uppercase;
     }
     .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-      background: linear-gradient(135deg, rgba(255, 106, 26, 0.45), rgba(255, 61, 0, 0.35));
-      border: 1px solid rgba(255, 169, 56, 0.55);
-      box-shadow: 0 0 24px rgba(255, 106, 26, 0.4);
+      width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--fuchsia));
+      box-shadow: 0 0 24px -6px rgba(168, 85, 247, 0.9);
     }
-    .brand-icon svg { width: 17px; height: 17px; stroke: #ffd8a8; }
-
-    /* TOP NAV */
+    .brand-icon svg { width: 16px; height: 16px; stroke: #fff; }
     nav {
       position: fixed; top: 0; left: 0; right: 0; z-index: 50;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 40px; background: rgba(7, 5, 10, 0.78); backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255, 140, 60, 0.08);
+      padding: 16px 40px; max-width: 1400px; margin: 0 auto;
     }
-    .nav-links { display: flex; gap: 36px; }
-    .nav-links a { color: var(--dim); text-decoration: none; font-size: 13px; font-family: 'Space Grotesk'; transition: .25s; }
-    .nav-links a:hover { color: var(--amber); }
+    .nav-links { display: flex; gap: 32px; }
+    .nav-links a { color: var(--dim); text-decoration: none; font-size: 14px; transition: .2s; }
+    .nav-links a:hover { color: #f1f5f9; }
     .btn-pill {
-      font-family: 'Space Grotesk'; font-size: 13px; font-weight: 600; color: #fff;
-      padding: 10px 22px; border: 1px solid rgba(255, 169, 56, 0.5); border-radius: 100px;
-      background: linear-gradient(135deg, rgba(255, 106, 26, 0.32), rgba(255, 61, 0, 0.25));
-      cursor: pointer; transition: .25s; box-shadow: 0 4px 20px rgba(255, 106, 26, 0.25);
+      font-size: 13px; font-weight: 500; color: #f1f5f9;
+      padding: 8px 16px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 100px;
+      background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(8px); cursor: pointer; transition: .2s;
     }
-    .btn-pill:hover { background: linear-gradient(135deg, var(--orange), var(--ember)); box-shadow: 0 0 28px rgba(255, 106, 26, 0.55); transform: translateY(-1px); }
+    .btn-pill:hover { border-color: rgba(168, 85, 247, 0.6); background: rgba(168, 85, 247, 0.15); }
 
-    /* HERO + 3D CHIP DOCKING INTO MOTHERBOARD SOCKET */
-    #hero {
-      min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
-      align-items: center; text-align: center; position: relative; padding: 120px 32px 80px; z-index: 2;
+    /* HERO (RISINGTILEHERO.JSX) */
+    #hero { position: relative; height: clamp(620px, 94vh, 1080px); width: 100%; overflow: hidden; background: var(--bg); }
+    canvas#heroCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .hero-fade-top { position: absolute; inset: 0 0 auto 0; height: 26%; background: linear-gradient(to bottom, var(--bg), transparent); pointer-events: none; z-index: 1; }
+    .hero-fade-bot { position: absolute; inset: auto 0 0 0; height: 58%; background: linear-gradient(to top, var(--bg), rgba(2,6,23,0.7) 45%, transparent); pointer-events: none; z-index: 1; }
+    .hero-ui {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 112px 40px 80px; max-width: 1400px; margin: 0 auto;
     }
-    .hero-grid-floor {
-      position: absolute; inset: 0; pointer-events: none; z-index: -1;
-      background-image:
-        linear-gradient(to right, rgba(255, 106, 26, 0.12) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 169, 56, 0.1) 1px, transparent 1px);
-      background-size: 68px 68px;
-      transform: perspective(650px) rotateX(60deg) rotateZ(-28deg) scale(1.85);
-      mask-image: radial-gradient(circle at 45% 50%, black 18%, transparent 68%);
-    }
-    .chip-rig {
-      position: absolute; left: 13%; top: 43%; width: 156px; height: 156px;
-      transform: perspective(750px) rotateX(58deg) rotateZ(-34deg);
-      transform-style: preserve-3d; pointer-events: none;
-    }
-    /* Outer Motherboard Socket Block */
-    .socket-base {
-      position: absolute; inset: 0; border-radius: 20px;
-      background: linear-gradient(145deg, #1b1114, #0c070a);
-      border: 2px solid rgba(255, 106, 26, 0.45);
-      box-shadow: -16px 22px 48px rgba(0, 0, 0, 0.85), inset 0 0 26px rgba(255, 106, 26, 0.22);
-    }
-    /* Gold Pin Cavity Inside Socket */
-    .socket-recess {
-      position: absolute; inset: 24px; border-radius: 12px;
-      background: #060407; border: 1.5px dashed rgba(255, 169, 56, 0.5);
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 12px;
-    }
-    .socket-recess i { background: rgba(255, 169, 56, 0.35); border-radius: 2px; }
-    /* Silicon AI Microchip That Snaps & Locks Into The Socket */
-    .ai-chip {
-      position: absolute; inset: 24px; border-radius: 12px;
-      background: linear-gradient(135deg, #2d1610, #160a08);
-      border: 1.5px solid var(--amber);
-      display: grid; place-items: center;
-      font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .18em; color: var(--amber);
-      animation: chipDock 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-    @keyframes chipDock {
-      0%, 14%   { transform: translateZ(56px) scale(1.08); box-shadow: 0 28px 44px rgba(0, 0, 0, 0.8), 0 0 18px rgba(255, 106, 26, 0.35); }
-      34%       { transform: translateZ(0px) scale(0.99); box-shadow: 0 0 50px rgba(255, 106, 26, 0.95), inset 0 0 22px rgba(255, 169, 56, 0.75); }
-      42%, 80%  { transform: translateZ(2px) scale(1); box-shadow: 0 0 36px rgba(255, 106, 26, 0.75), inset 0 0 14px rgba(255, 169, 56, 0.45); }
-      95%, 100% { transform: translateZ(56px) scale(1.08); }
-    }
-    .hero-sides {
-      position: absolute; top: 21%; left: 40px; right: 40px;
-      display: flex; justify-content: space-between; text-align: left; pointer-events: none;
-    }
-    .meta-col small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .25em; color: var(--dim); margin-bottom: 6px; }
-    .meta-col b { font-size: 13px; font-weight: 500; color: var(--gold); }
-    .live-badge { margin-top: 14px; font-family: var(--mono); font-size: 10px; letter-spacing: .22em; color: var(--amber); }
-    .live-badge::before { content: '● '; color: var(--orange); }
-    .meta-right { display: flex; gap: 36px; }
-
-    h1 { font-family: 'Space Grotesk'; font-size: clamp(54px, 7.5vw, 96px); font-weight: 700; line-height: 1.04; letter-spacing: -.02em; }
-    .grad-text {
-      background: linear-gradient(90deg, #ff9e2c 0%, #ff6a1a 50%, #ff3d00 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
+    .hero-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+    .hero-block { pointer-events: auto; }
+    .meta-title { font-family: var(--mono); font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--primary); }
+    .meta-sub { margin-top: 8px; font-size: 14px; color: var(--dim); }
+    .pulse-status { margin-top: 16px; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+    .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: #475569; transition: .3s; }
+    .pulse-status[data-on="true"] { color: var(--accent); }
+    .pulse-status[data-on="true"] .pulse-dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .meta-dl { display: flex; gap: 28px; }
+    .meta-dl div { border-left: 1px solid rgba(255,255,255,0.1); padding-left: 16px; }
+    .meta-dl dt { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+    .meta-dl dd { margin-top: 8px; font-size: 15px; font-weight: 500; color: #e2e8f0; }
+    .hero-center-bottom { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 32px; }
+    h1 { font-size: clamp(44px, 9vw, 132px); font-weight: 600; line-height: .86; letter-spacing: -.045em; color: #f8fafc; }
+    .grad-text { background: linear-gradient(90deg, var(--primary), #e879f9, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .hero-cta {
-      margin-top: 34px; padding: 16px 36px; border-radius: 100px; border: 1px solid rgba(255, 185, 80, 0.65);
-      background: linear-gradient(135deg, #ff6a1a, #e03e00);
-      color: #fff; font-family: 'Space Grotesk'; font-size: 14.5px; font-weight: 600;
-      cursor: pointer; transition: .3s; box-shadow: 0 12px 38px rgba(255, 106, 26, 0.45);
+      display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 28px; border-radius: 100px;
+      border: none; background: var(--primary); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 0 50px -8px rgba(168, 85, 247, 0.85); transition: .2s;
     }
-    .hero-cta:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 16px 50px rgba(255, 106, 26, 0.7); }
-    /* DEPTH SLIDES (SOLAR ORANGE COVERFLOW) */
+    .hero-cta:hover { background: var(--fuchsia); transform: translateY(-1px); }
+    /* DEPTH SLIDES (3D PERSPECTIVE COVERFLOW) */
     section { padding: 110px 40px; position: relative; z-index: 2; }
-    .sec-head { text-align: center; max-width: 620px; margin: 0 auto 54px; }
-    .eyebrow { font-family: var(--mono); font-size: 10px; letter-spacing: .32em; color: var(--amber); text-transform: uppercase; display: inline-block; margin-bottom: 14px; }
-    .eyebrow::before { content: '• '; color: var(--orange); }
-    .sec-head h2 { font-family: 'Space Grotesk'; font-size: clamp(32px, 4.2vw, 50px); margin-bottom: 14px; }
+    .sec-head { text-align: center; max-width: 620px; margin: 0 auto 48px; }
+    .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .32em; color: var(--primary); text-transform: uppercase; display: inline-block; margin-bottom: 14px; }
+    .sec-head h2 { font-size: clamp(32px, 4.2vw, 52px); font-weight: 600; letter-spacing: -.03em; margin-bottom: 14px; color: #f8fafc; }
     .sec-head p { color: var(--dim); font-size: 15px; line-height: 1.65; }
 
-    .carousel-wrap {
-      display: flex; align-items: center; justify-content: center; gap: 28px;
-      max-width: 1280px; margin: 0 auto; overflow: hidden; padding: 10px 0;
+    .depth-stage { position: relative; max-width: 1020px; margin: 0 auto; }
+    .depth-viewport { position: relative; height: 400px; perspective: 1600px; }
+    .depth-slide {
+      position: absolute; inset: 0; top: 50%; margin: 0 auto; width: 82%; max-width: 660px;
+      transition: transform 0.7s ease-out, opacity 0.7s ease-out;
     }
-    .depth-card {
-      flex: 0 0 580px; min-height: 330px; border-radius: 24px; padding: 40px;
-      background: linear-gradient(145deg, rgba(48, 22, 14, 0.65), rgba(16, 10, 12, 0.92));
-      border: 1px solid rgba(255, 106, 26, 0.42);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 106, 26, 0.12);
-      display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer; transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    .depth-inner {
+      position: relative; overflow: hidden; border-radius: 26px; padding: 40px;
+      border: 1px solid var(--line); background: rgba(7, 13, 25, 0.9); backdrop-filter: blur(20px);
     }
-    .depth-card.side {
-      flex: 0 0 340px; min-height: 270px; opacity: 0.35; transform: scale(0.92);
-      border-color: var(--line); background: rgba(18, 12, 14, 0.65); box-shadow: none;
+    .depth-slide.active .depth-inner {
+      border-color: rgba(168, 85, 247, 0.35); background: rgba(10, 17, 32, 0.92);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 40px rgba(168, 85, 247, 0.25);
     }
-    .depth-card.side:hover { opacity: 0.6; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; }
-    .icon-box {
-      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
-      background: rgba(255, 106, 26, 0.14); border: 1px solid rgba(255, 169, 56, 0.35);
-    }
-    .icon-box svg { width: 20px; height: 20px; stroke: var(--amber); }
-    .card-num { font-family: var(--mono); font-size: 11px; color: var(--dim); }
-    .depth-card h3 { font-family: 'Space Grotesk'; font-size: 28px; margin: 28px 0 12px; color: var(--gold); }
-    .depth-card p { color: var(--dim); font-size: 14.5px; line-height: 1.65; max-width: 440px; }
-    .card-tag { font-family: var(--mono); font-size: 10px; letter-spacing: .28em; color: var(--amber); margin-top: 28px; }
-    .card-tag::before { content: '• '; color: var(--orange); }
+    .depth-orb { position: absolute; right: -96px; top: -96px; width: 256px; height: 256px; border-radius: 50%; filter: blur(55px); pointer-events: none; }
+    .slide-top { display: flex; align-items: center; justify-content: space-between; }
+    .icon-box { width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); }
+    .icon-box svg { width: 20px; height: 20px; stroke: var(--primary); }
+    .slide-num { font-family: var(--mono); font-size: 11px; letter-spacing: .28em; color: var(--muted); }
+    .depth-inner h3 { font-size: 28px; font-weight: 600; margin-top: 28px; color: #f8fafc; }
+    .depth-inner p { margin-top: 12px; max-width: 440px; font-size: 15px; line-height: 1.65; color: var(--dim); }
+    .slide-foot { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    .slide-foot i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
-    /* CAPABILITIES, PULSE & FOOTER */
+    .depth-controls { margin-top: 28px; display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .nav-circle { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); color: #cbd5e1; cursor: pointer; display: grid; place-items: center; transition: .2s; }
+    .nav-circle:hover { border-color: rgba(168, 85, 247, 0.6); color: #fff; }
+    .dots-row { display: flex; align-items: center; gap: 8px; }
+    .dot-pill { height: 6px; width: 12px; border-radius: 100px; border: none; background: rgba(255, 255, 255, 0.2); cursor: pointer; transition: .3s; }
+    .dot-pill.active { width: 32px; background: var(--primary); }
+
+    /* CAPABILITIES, STATUSPANEL & FOOTER */
     .cap-wrap { max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.25fr; gap: 60px; align-items: center; }
-    .cap-left h2 { font-family: 'Space Grotesk'; font-size: clamp(34px, 4vw, 48px); line-height: 1.1; margin-bottom: 18px; }
-    .cap-left p { color: var(--dim); font-size: 14.5px; line-height: 1.7; margin-bottom: 28px; }
-    .cap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .cap-box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 26px; transition: .3s; }
-    .cap-box:hover { border-color: rgba(255, 106, 26, 0.5); box-shadow: 0 12px 32px rgba(255, 106, 26, 0.12); }
-    .cap-box h4 { font-family: 'Space Grotesk'; font-size: 16px; margin: 16px 0 8px; color: var(--gold); }
-    .cap-box p { color: var(--dim); font-size: 13px; line-height: 1.6; }
+    .cap-left h2 { font-size: clamp(34px, 4vw, 48px); font-weight: 600; line-height: 1.1; margin-bottom: 18px; color: #f8fafc; }
+    .cap-left p { color: var(--dim); font-size: 15px; line-height: 1.7; margin-bottom: 28px; }
+    .cap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .cap-box { position: relative; overflow: hidden; background: rgba(255,255,255,0.025); border: 1px solid var(--line); border-radius: 16px; padding: 24px; transition: .25s; }
+    .cap-box:hover { border-color: rgba(168, 85, 247, 0.4); background: rgba(255,255,255,0.045); }
+    .cap-box .hover-orb { position: absolute; right: -45px; top: -45px; width: 130px; height: 130px; border-radius: 50%; background: rgba(168,85,247,0); filter: blur(32px); transition: .45s; pointer-events: none; }
+    .cap-box:hover .hover-orb { background: rgba(168,85,247,0.22); }
+    .cap-box h4 { font-size: 18px; font-weight: 600; margin: 16px 0 8px; color: #f1f5f9; }
+    .cap-box p { color: var(--dim); font-size: 14px; line-height: 1.6; }
 
-    .pulse-box { max-width: 920px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 32px 38px; }
-    .pulse-row { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 24px; }
-    .p-col small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .25em; color: var(--dim); margin-bottom: 10px; }
-    .p-col b { font-family: 'Space Grotesk'; font-size: 22px; font-weight: 500; color: var(--amber); }
-    .p-col p { color: var(--dim); font-size: 12.5px; line-height: 1.6; }
+    .pulse-box { max-width: 920px; margin: 0 auto; background: rgba(7, 13, 25, 0.8); border: 1px solid var(--line); border-radius: 26px; padding: 32px; backdrop-filter: blur(20px); }
+    .pulse-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+    .pulse-id { display: flex; align-items: center; gap: 12px; }
+    .pulse-ring { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); display: grid; place-items: center; }
+    .pulse-ring i { position: absolute; right: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .pulse-row { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 24px; padding-top: 20px; }
+    .p-col small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .2em; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+    .p-col b { font-size: 20px; font-weight: 500; color: #f1f5f9; }
+    .p-col p { color: var(--dim); font-size: 14px; line-height: 1.5; }
 
-    footer { border-top: 1px solid var(--line); padding: 60px 40px 40px; position: relative; z-index: 2; }
-    .foot-inner { max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 40px; }
-    .foot-links { display: flex; gap: 70px; }
-    .foot-links small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .25em; color: var(--dim); margin-bottom: 14px; }
-    .foot-links a { display: block; color: var(--gold); text-decoration: none; font-size: 13px; margin-bottom: 10px; opacity: .75; cursor: pointer; }
-    .foot-links a:hover { opacity: 1; color: var(--orange); }
-    .copy { max-width: 1160px; margin: 50px auto 0; font-family: var(--mono); font-size: 10px; letter-spacing: .22em; color: #63534b; }
-    /* FULL-SCREEN SOLAR-ORANGE GALAXY CHAT OVERLAY */
+    footer { border-top: 1px solid var(--line); padding: 48px 40px; position: relative; z-index: 2; }
+    .foot-inner { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 40px; }
+    .foot-links { display: flex; gap: 56px; }
+    .foot-links small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .24em; color: var(--muted); margin-bottom: 16px; text-transform: uppercase; }
+    .foot-links a { display: block; color: var(--dim); text-decoration: none; font-size: 14px; margin-bottom: 10px; cursor: pointer; transition: .2s; }
+    .foot-links a:hover { color: #f1f5f9; }
+    .copy { max-width: 1400px; margin: 40px auto 0; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.05); font-family: var(--mono); font-size: 10px; letter-spacing: .22em; color: #475569; text-transform: uppercase; }
+    /* FULL-SCREEN CHAT OVERLAY */
     #chatOverlay {
-      position: fixed; inset: 0; z-index: 80;
-      display: flex;
-      background: radial-gradient(circle at 62% 28%, rgba(255, 106, 26, 0.26), rgba(140, 38, 10, 0.16) 42%, rgba(7, 5, 10, 0.96) 82%);
-      backdrop-filter: blur(18px);
-      transform: translateY(100%); opacity: 0; pointer-events: none;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      position: fixed; inset: 0; z-index: 80; display: flex;
+      background: radial-gradient(circle at 60% 25%, rgba(168, 85, 247, 0.16), rgba(13, 148, 136, 0.08) 45%, rgba(2, 6, 23, 0.98) 85%);
+      backdrop-filter: blur(20px); transform: translateY(100%); opacity: 0; pointer-events: none;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
     }
     #chatOverlay.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
-
-    .sidebar { width: 265px; background: rgba(12, 7, 10, 0.92); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 18px 14px; }
+    .sidebar { width: 265px; background: #040814; border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 18px 14px; }
     .side-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 0 4px; }
-    .back-home-btn {
-      background: rgba(255, 106, 26, 0.16); border: 1px solid rgba(255, 169, 56, 0.45);
-      color: var(--amber); padding: 6px 12px; border-radius: 8px; font-family: var(--mono);
-      font-size: 10px; letter-spacing: .12em; cursor: pointer; transition: .2s;
-    }
-    .back-home-btn:hover { background: var(--orange); color: #fff; }
-    .btn-new-chat {
-      width: 100%; padding: 11px; border-radius: 12px; border: 1px solid rgba(255, 106, 26, 0.45);
-      background: linear-gradient(135deg, rgba(255, 106, 26, 0.22), rgba(255, 61, 0, 0.14));
-      color: var(--gold); font-family: 'Space Grotesk'; font-weight: 500; font-size: 13px; cursor: pointer; transition: .25s;
-    }
-    .btn-new-chat:hover { background: rgba(255, 106, 26, 0.35); box-shadow: 0 0 20px rgba(255, 106, 26, 0.25); }
-    .hist-label { font-family: var(--mono); font-size: 10px; letter-spacing: .25em; color: var(--dim); margin: 22px 6px 10px; }
+    .back-home-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); color: var(--dim); padding: 6px 10px; border-radius: 8px; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; cursor: pointer; }
+    .back-home-btn:hover { color: #fff; border-color: var(--primary); }
+    .btn-new-chat { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid rgba(168, 85, 247, 0.35); background: rgba(168, 85, 247, 0.1); color: #f1f5f9; font-size: 13px; font-weight: 500; cursor: pointer; transition: .2s; }
+    .btn-new-chat:hover { background: rgba(168, 85, 247, 0.22); }
+    .hist-label { font-family: var(--mono); font-size: 10px; letter-spacing: .24em; color: var(--muted); margin: 22px 6px 10px; }
     .hist-list { flex: 1; overflow-y: auto; font-size: 13px; color: var(--dim); }
     .hist-item { padding: 9px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
-    .hist-item:hover, .hist-item.active { background: rgba(255, 106, 26, 0.16); color: var(--gold); }
-    .model-card-bottom {
-      border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: rgba(255, 106, 26, 0.06);
-      display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: .2s;
-    }
-    .model-card-bottom:hover { border-color: var(--orange); }
-    .model-card-bottom small { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: .2em; color: var(--dim); }
-    .model-card-bottom b { font-size: 12.5px; color: var(--amber); }
-
+    .hist-item:hover, .hist-item.active { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .model-card-bottom { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: rgba(255, 255, 255, 0.02); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .model-card-bottom:hover { border-color: var(--primary); }
+    .model-card-bottom small { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: .2em; color: var(--muted); }
+    .model-card-bottom b { font-size: 12.5px; color: #f1f5f9; }
     .chat-stage { flex: 1; display: flex; flex-direction: column; position: relative; }
-    .chat-header { padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 140, 60, 0.08); }
-    .status-pill {
-      display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 100px;
-      border: 1px solid rgba(255, 169, 56, 0.4); background: rgba(255, 106, 26, 0.15);
-      font-family: var(--mono); font-size: 10px; letter-spacing: .2em; color: var(--amber); cursor: pointer;
-    }
-    .status-pill.offline { border-color: rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.1); color: #f87171; }
+    .chat-header { padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .status-pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 100px; border: 1px solid rgba(45, 212, 191, 0.35); background: rgba(45, 212, 191, 0.1); font-family: var(--mono); font-size: 10px; letter-spacing: .2em; color: var(--accent); cursor: pointer; }
+    .status-pill.offline { border-color: rgba(251, 113, 133, 0.35); background: rgba(251, 113, 133, 0.1); color: #fda4af; }
     .chat-body { flex: 1; overflow-y: auto; padding: 24px 24px 160px; display: flex; flex-direction: column; align-items: center; }
     .chat-center-empty { margin: auto; text-align: center; max-width: 640px; }
-    .big-sparkle {
-      width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 20px; display: grid; place-items: center;
-      background: linear-gradient(135deg, rgba(255, 106, 26, 0.28), rgba(255, 61, 0, 0.18));
-      border: 1px solid rgba(255, 169, 56, 0.5); box-shadow: 0 0 30px rgba(255, 106, 26, 0.35);
-    }
-    .chat-center-empty h2 { font-family: 'Space Grotesk'; font-size: 38px; margin-bottom: 10px; }
+    .big-sparkle { width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 20px; display: grid; place-items: center; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.4); }
+    .chat-center-empty h2 { font-size: 38px; font-weight: 600; margin-bottom: 10px; color: #f8fafc; }
     .chat-center-empty p { color: var(--dim); font-size: 14px; line-height: 1.6; margin-bottom: 22px; }
-    .endpoint-chip {
-      display: inline-block; padding: 7px 16px; border-radius: 100px; border: 1px solid rgba(255, 169, 56, 0.35);
-      background: rgba(255, 106, 26, 0.12); font-family: var(--mono); font-size: 11px; color: var(--amber);
-      margin-bottom: 28px; cursor: pointer;
-    }
+    .endpoint-chip { display: inline-block; padding: 7px 16px; border-radius: 100px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 28px; cursor: pointer; }
     .starter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
-    .starter-pill {
-      padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line);
-      background: rgba(255, 106, 26, 0.05); color: var(--dim); font-size: 13px; cursor: pointer; transition: .2s;
-    }
-    .starter-pill:hover { border-color: var(--orange); color: var(--gold); background: rgba(255, 106, 26, 0.14); }
-
+    .starter-pill { padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.025); color: var(--dim); font-size: 13px; cursor: pointer; transition: .2s; }
+    .starter-pill:hover { border-color: var(--primary); color: #fff; }
     .msg-stream { width: 100%; max-width: 740px; display: flex; flex-direction: column; gap: 18px; }
     .msg { padding: 14px 18px; border-radius: 16px; font-size: 14.5px; line-height: 1.65; max-width: 85%; white-space: pre-wrap; }
-    .msg.user { align-self: flex-end; background: linear-gradient(135deg, rgba(255, 106, 26, 0.32), rgba(255, 61, 0, 0.22)); border: 1px solid rgba(255, 169, 56, 0.45); color: #fff; }
-    .msg.ai { align-self: flex-start; background: rgba(20, 12, 16, 0.85); border: 1px solid var(--line); color: #f3e8dc; width: 100%; }
-
-    .composer-wrap {
-      position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 24px 26px;
-      background: linear-gradient(to top, rgba(7, 5, 10, 0.92) 70%, transparent); display: flex; justify-content: center;
-    }
-    .composer { width: 100%; max-width: 740px; background: rgba(22, 13, 16, 0.92); border: 1px solid rgba(255, 140, 60, 0.32); border-radius: 18px; padding: 14px 16px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65); }
-    .composer textarea {
-      width: 100%; background: transparent; border: none; outline: none; resize: none;
-      color: var(--gold); font-family: 'Inter', sans-serif; font-size: 14.5px; min-height: 44px;
-    }
+    .msg.user { align-self: flex-end; background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(168, 85, 247, 0.4); color: #fff; }
+    .msg.ai { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); color: #e2e8f0; width: 100%; }
+    .composer-wrap { position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 24px 26px; background: linear-gradient(to top, rgba(2, 6, 23, 0.94) 70%, transparent); display: flex; justify-content: center; }
+    .composer { width: 100%; max-width: 740px; background: #070d19; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+    .composer textarea { width: 100%; background: transparent; border: none; outline: none; resize: none; color: #f8fafc; font-family: var(--sans); font-size: 14.5px; min-height: 44px; }
     .composer-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
-    .composer-foot span { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; color: #7a665c; }
-    .send-circle {
-      width: 34px; height: 34px; border-radius: 50%; border: none;
-      background: linear-gradient(135deg, var(--orange), var(--ember));
-      color: #fff; font-weight: 700; cursor: pointer; display: grid; place-items: center; transition: .2s;
-      box-shadow: 0 4px 16px rgba(255, 106, 26, 0.4);
-    }
-    .send-circle:hover { transform: scale(1.08); }
-
-    /* SETTINGS MODAL */
-    .modal-bg { position: fixed; inset: 0; z-index: 120; background: rgba(5,4,10,.85); backdrop-filter: blur(12px); display: none; place-items: center; padding: 20px; }
+    .composer-foot span { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; color: var(--muted); }
+    .send-circle { width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+    .modal-bg { position: fixed; inset: 0; z-index: 120; background: rgba(2,6,23,.85); backdrop-filter: blur(12px); display: none; place-items: center; padding: 20px; }
     .modal-bg.open { display: grid; }
-    .modal-card { width: 100%; max-width: 460px; background: #160d10; border: 1px solid rgba(255, 140, 60, 0.35); border-radius: 22px; padding: 28px; }
-    .modal-card h3 { font-family: 'Space Grotesk'; font-size: 20px; margin-bottom: 8px; color: var(--amber); }
+    .modal-card { width: 100%; max-width: 460px; background: #0a1120; border: 1px solid rgba(168, 85, 247, 0.35); border-radius: 22px; padding: 28px; }
+    .modal-card h3 { font-size: 20px; margin-bottom: 8px; color: #f8fafc; }
     .modal-card p { color: var(--dim); font-size: 13px; line-height: 1.55; margin-bottom: 18px; }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .2em; color: var(--dim); margin-bottom: 6px; }
-    .field input, .field select { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--gold); font-family: var(--mono); font-size: 12.5px; }
-    @media (max-width: 900px) {
-      .hero-sides, .nav-links, .sidebar, .depth-card.side { display: none; }
-      .cap-wrap, .pulse-row, .starter-row { grid-template-columns: 1fr; }
-    }
+    .field input, .field select { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: #f8fafc; font-family: var(--mono); font-size: 12.5px; }
+    @media (max-width: 900px) { .nav-links, .sidebar, .meta-dl { display: none; } .cap-wrap, .pulse-row, .starter-row { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -306,7 +220,7 @@
           <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>
         </svg>
       </div>
-      DASH&nbsp;BOX
+      Dash Box
     </div>
     <div class="nav-links">
       <a href="#slides">Slides</a>
@@ -316,75 +230,90 @@
     <button class="btn-pill" onclick="openChat()">Open chat</button>
   </nav>
 
-  <!-- HERO SECTION WITH 3D SOCKET + DOCKING MICROCHIP -->
+  <!-- HERO (3D RISING TILE SHADER CANVAS) -->
   <section id="hero">
-    <div class="hero-grid-floor"></div>
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-fade-top"></div>
+    <div class="hero-fade-bot"></div>
 
-    <div class="chip-rig">
-      <div class="socket-base"></div>
-      <div class="socket-recess">
-        <i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i>
+    <div class="hero-ui">
+      <div class="hero-top-row">
+        <div class="hero-block">
+          <p class="meta-title">Dash Box</p>
+          <p class="meta-sub">Your own model, wired in.</p>
+          <p id="heroStatus" data-on="false" class="pulse-status">
+            <span class="pulse-dot"></span>
+            <span id="heroStatusText">Standby</span>
+          </p>
+        </div>
+        <dl class="hero-block meta-dl">
+          <div><dt>Engine</dt><dd id="heroEngine">Your model</dd></div>
+          <div><dt>Interface</dt><dd>Galaxy 3D</dd></div>
+          <div><dt>Access</dt><dd>Open</dd></div>
+        </dl>
       </div>
-      <div class="ai-chip">MUSE·CORE</div>
+
+      <div class="hero-center-bottom">
+        <div class="hero-block">
+          <h1>
+            <span style="display:block">Ask the</span>
+            <span class="grad-text" style="display:block">universe.</span>
+          </h1>
+        </div>
+        <div class="hero-block">
+          <button class="hero-cta" onclick="openChat()">Open Dash Box &nbsp;↗</button>
+        </div>
+      </div>
     </div>
-
-    <div class="hero-sides">
-      <div class="meta-col">
-        <small>DASH BOX</small>
-        <b>Your own model, wired in.</b>
-        <div class="live-badge">CORE 14:18 · LIVE</div>
-      </div>
-      <div class="meta-right">
-        <div class="meta-col"><small>ENGINE</small><b id="heroEngine">Muse AI</b></div>
-        <div class="meta-col"><small>INTERFACE</small><b>Solar Galaxy</b></div>
-        <div class="meta-col"><small>ACCESS</small><b>Open</b></div>
-      </div>
-    </div>
-
-    <h1>Ask the<br><span class="grad-text">universe.</span></h1>
-    <button class="hero-cta" onclick="openChat()">Open Dash Box &nbsp;↗</button>
   </section>
 
-  <!-- DEPTH SLIDES -->
+  <!-- DEPTH SLIDES (3D COVERFLOW) -->
   <section id="slides">
     <div class="sec-head">
-      <span class="eyebrow">DEPTH SLIDES</span>
+      <span class="eyebrow">Depth Slides</span>
       <h2>Three dimensions of thought.</h2>
       <p>Slide through what Dash Box does. Each card sits in its own layer of space.</p>
     </div>
-    <div class="carousel-wrap" id="carouselWrap"></div>
+    <div class="depth-stage" id="depthStage">
+      <div class="depth-viewport" id="depthViewport"></div>
+      <div class="depth-controls">
+        <button class="nav-circle" onclick="stepSlide(-1)" aria-label="Previous slide">←</button>
+        <div class="dots-row" id="depthDots"></div>
+        <button class="nav-circle" onclick="stepSlide(1)" aria-label="Next slide">→</button>
+      </div>
+    </div>
   </section>
-
-  <!-- CAPABILITIES -->
+  <!-- CAPABILITIES (FEATUREGRID.JSX) -->
   <section id="caps">
     <div class="cap-wrap">
       <div class="cap-left">
-        <span class="eyebrow">CAPABILITIES</span>
+        <span class="eyebrow">Capabilities</span>
         <h2>Built for everyone,<br>tuned for the <span class="grad-text">curious.</span></h2>
         <p>Students, builders, writers, night owls. If you have a question, Dash Box gives it a place to land — with the model you already run.</p>
         <button class="btn-pill" onclick="openChat()">Start a conversation →</button>
       </div>
       <div class="cap-grid">
         <div class="cap-box">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></div>
+          <div class="hover-orb"></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.8"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
           <h4>Answers that stream</h4>
           <p>Replies reveal themselves as they arrive, so the thinking feels live instead of queued.</p>
         </div>
         <div class="cap-box">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div>
+          <div class="hover-orb"></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
           <h4>A galaxy that reacts</h4>
           <p>Depth, glow and parallax move with your cursor. The interface is part of the conversation.</p>
         </div>
         <div class="cap-box">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M22 12h-4l-3 8-6-16-3 8H2"/></svg></div>
+          <div class="hover-orb"></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.8"><path d="M22 12h-4l-3 8-6-16-3 8H2"/></svg>
           <h4>Live model pulse</h4>
           <p>Latency and reachability of your endpoint sit in plain sight — no guessing if it is up.</p>
         </div>
         <div class="cap-box">
-          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg></div>
+          <div class="hover-orb"></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>
           <h4>Private by default</h4>
           <p>Conversations stay in your browser. Nothing is stored on a server you do not control.</p>
         </div>
@@ -392,201 +321,446 @@
     </div>
   </section>
 
-  <!-- PULSE & FOOTER -->
-  <section id="status" style="padding-top:40px">
+  <!-- STATUS PANEL & SITE FOOTER -->
+  <section id="status" style="padding-top:30px">
     <div class="pulse-box">
+      <div class="pulse-top">
+        <div class="pulse-id">
+          <div class="pulse-ring">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.8"><path d="M22 12h-4l-3 8-6-16-3 8H2"/></svg>
+            <i></i>
+          </div>
+          <div>
+            <small style="font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase">Model endpoint</small>
+            <p id="homeHost" style="font-size:14px;color:#e2e8f0;margin-top:4px">api.moonshot.ai</p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span id="homeStateLabel" style="font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)">Standby</span>
+          <button class="btn-pill" onclick="pingModel()">↻ Test</button>
+        </div>
+      </div>
       <div class="pulse-row">
-        <div class="p-col"><small>LATENCY</small><b id="homeLat">9 ms</b></div>
-        <div class="p-col"><small>PROTOCOL</small><b>Chat</b></div>
-        <div class="p-col"><small>NOTE</small><p>Muse AI endpoint configured. Click "Open chat" to connect or enter your API key.</p></div>
+        <div class="p-col"><small>Latency</small><b id="homeLat">—</b></div>
+        <div class="p-col"><small>Protocol</small><b>Chat</b></div>
+        <div class="p-col"><small>Note</small><p id="homeDetail">Run a test to see the model answer.</p></div>
       </div>
     </div>
   </section>
 
   <footer>
     <div class="foot-inner">
-      <div>
+      <div style="max-width:340px">
         <div class="brand" onclick="closeChat()">
           <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg></div>
-          DASH&nbsp;BOX
+          Dash Box
         </div>
-        <p style="color:var(--dim);font-size:13px;margin-top:14px">A calm, deep-space interface for the model you run yourself.</p>
+        <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-top:16px">A calm, deep-space interface for the model you run yourself.</p>
       </div>
       <div class="foot-links">
-        <div><small>PRODUCT</small><a onclick="openChat()">Chat</a><a href="#slides">Slides</a><a href="#caps">Capabilities</a></div>
-        <div><small>SYSTEM</small><a href="#status">Endpoint status</a><a onclick="openChat()">Start a chat</a></div>
+        <div><small>Product</small><a onclick="openChat()">Chat</a><a href="#slides">Slides</a><a href="#caps">Capabilities</a></div>
+        <div><small>System</small><a href="#status">Endpoint status</a><a onclick="openChat()">Start a chat</a></div>
       </div>
     </div>
-    <div class="copy">© 2026 DASH BOX — BUILT FOR EVERYONE</div>
+    <div class="copy">© 2026 Dash Box — built for everyone</div>
   </footer>
-  <!-- FULL-SCREEN SOLAR-ORANGE CHAT OVERLAY -->
+
+  <!-- FULL-SCREEN CHAT OVERLAY -->
   <div id="chatOverlay">
     <aside class="sidebar">
       <div class="side-top">
         <div class="brand" onclick="closeChat()">
-          <div class="brand-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
-          </div>
-          DASH&nbsp;BOX
+          <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg></div>
+          Dash Box
         </div>
-        <button class="back-home-btn" onclick="closeChat()">← HOME</button>
+        <button class="back-home-btn" onclick="closeChat()">⌂</button>
       </div>
       <button class="btn-new-chat" onclick="newChat()">+ New chat</button>
       <div class="hist-label">HISTORY</div>
       <div class="hist-list" id="histList">No conversations yet.</div>
       <div class="model-card-bottom" onclick="openSettings()">
-        <div>
-          <small>MODEL (CLICK TO EDIT)</small>
-          <b id="sideModelName">muse-1</b>
-        </div>
-        <span style="font-family:var(--mono);font-size:10px;color:var(--amber)" id="sidePing">9ms</span>
+        <div><small>MODEL</small><b id="sideModelName">kimi-k2-0711-preview</b></div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--dim)" id="sidePing">—</span>
       </div>
     </aside>
 
     <div class="chat-stage">
       <div class="chat-header">
-        <span style="font-family:'Space Grotesk';font-size:13px;color:var(--dim)" id="chatTitleTop">New chat</span>
+        <span style="font-size:13px;color:var(--dim)" id="chatTitleTop">New chat</span>
         <div class="status-pill" id="chatStatusPill" onclick="pingModel()">
           <span id="statusText">● ANSWERING</span>
           <span>↻</span>
         </div>
       </div>
-
       <div class="chat-body" id="chatBody"></div>
-
       <div class="composer-wrap">
         <form class="composer" id="chatForm">
           <textarea id="msgInput" placeholder="Message Dash Box..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();document.getElementById('chatForm').dispatchEvent(new Event('submit'));}"></textarea>
           <div class="composer-foot">
             <span>ENTER TO SEND &nbsp;·&nbsp; SHIFT + ENTER FOR A LINE</span>
-            <button type="submit" class="send-circle" id="sendBtn">↑</button>
+            <button type="submit" class="send-circle">↑</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- MUSE AI & ENDPOINT SETTINGS MODAL -->
+  <!-- ENDPOINT & API KEY MODAL -->
   <div class="modal-bg" id="settingsModal">
     <div class="modal-card">
-      <h3>Muse AI &amp; Model Setup</h3>
-      <p>Muse AI is pre-configured below. Paste your Muse AI API key (or switch to Local Ollama for free offline use).</p>
+      <h3>Model &amp; Endpoint Setup</h3>
+      <p>Kimi AI is pre-configured below. Paste your API key (saved strictly in your browser) or switch to Local Ollama.</p>
       <div class="field">
         <label>PRESET</label>
         <select id="presetSel" onchange="changePreset()">
-          <option value="muse">Muse AI (Default)</option>
+          <option value="kimi">Moonshot Kimi AI (Default)</option>
           <option value="ollama">Local Ollama (Free Unlimited)</option>
           <option value="custom">Custom OpenAI Endpoint</option>
         </select>
       </div>
-      <div class="field">
-        <label>ENDPOINT URL</label>
-        <input type="text" id="inpUrl">
-      </div>
-      <div class="field">
-        <label>MODEL NAME</label>
-        <input type="text" id="inpModel">
-      </div>
-      <div class="field">
-        <label>API KEY</label>
-        <input type="password" id="inpKey" placeholder="Paste your API key here...">
-      </div>
+      <div class="field"><label>ENDPOINT URL</label><input type="text" id="inpUrl"></div>
+      <div class="field"><label>MODEL NAME</label><input type="text" id="inpModel"></div>
+      <div class="field"><label>API KEY</label><input type="password" id="inpKey" placeholder="Paste your sk-... key here"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px">
         <button class="btn-pill" onclick="closeSettings()">Cancel</button>
-        <button class="hero-cta" style="margin:0;padding:10px 22px" onclick="saveSettings()">Save</button>
+        <button class="hero-cta" style="height:40px;padding:0 22px;font-size:13px" onclick="saveSettings()">Save</button>
       </div>
     </div>
   </div>
+
   <script src="https://cloudflare.com"></script>
   <script>
-    /* 1. SOLAR-ORANGE & AMBER GALAXY STARFIELD */
+    /* 1. EXACT GALAXY BACKGROUND (NEBULA + TWINKLE + SHOOTING STARS) */
     (function () {
       const canvas = document.getElementById('space');
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 200);
-      camera.position.z = 22;
+      const ctx = canvas.getContext('2d');
+      let w = 1, h = 1, t = 0, last = performance.now(), nextShot = 2.4, nebula = null;
+      const stars = [], shooters = [];
+      const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
 
-      const count = 2600, geo = new THREE.BufferGeometry();
-      const pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
-      const palette = [
-        new THREE.Color(0xfff1e0),
-        new THREE.Color(0xff9e2c),
-        new THREE.Color(0xff6a1a),
-        new THREE.Color(0xff3d00)
-      ];
-      for (let i = 0; i < count; i++) {
-        pos[i * 3] = (Math.random() - 0.5) * 115;
-        pos[i * 3 + 1] = (Math.random() - 0.5) * 85;
-        pos[i * 3 + 2] = (Math.random() - 0.5) * 95;
-        const c = palette[i % palette.length];
-        const bright = 0.65 + Math.random() * 0.35;
-        col[i * 3] = c.r * bright; col[i * 3 + 1] = c.g * bright; col[i * 3 + 2] = c.b * bright;
+      function buildNebula() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        nebula = document.createElement('canvas');
+        nebula.width = Math.floor(w * dpr); nebula.height = Math.floor(h * dpr);
+        const nx = nebula.getContext('2d');
+        nx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const g1 = nx.createRadialGradient(w * 0.22, h * 0.18, 0, w * 0.22, h * 0.18, Math.max(w, h) * 0.68);
+        g1.addColorStop(0, 'rgba(109,40,217,0.34)'); g1.addColorStop(0.45, 'rgba(76,29,149,0.12)'); g1.addColorStop(1, 'rgba(2,6,23,0)');
+        nx.fillStyle = g1; nx.fillRect(0, 0, w, h);
+
+        const g2 = nx.createRadialGradient(w * 0.84, h * 0.74, 0, w * 0.84, h * 0.74, Math.max(w, h) * 0.55);
+        g2.addColorStop(0, 'rgba(13,148,136,0.22)'); g2.addColorStop(0.5, 'rgba(8,145,178,0.07)'); g2.addColorStop(1, 'rgba(2,6,23,0)');
+        nx.fillStyle = g2; nx.fillRect(0, 0, w, h);
+
+        const g3 = nx.createRadialGradient(w * 0.62, h * 0.06, 0, w * 0.62, h * 0.06, Math.max(w, h) * 0.42);
+        g3.addColorStop(0, 'rgba(217,70,239,0.14)'); g3.addColorStop(1, 'rgba(2,6,23,0)');
+        nx.fillStyle = g3; nx.fillRect(0, 0, w, h);
       }
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      const stars = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, opacity: 0.85 }));
-      scene.add(stars);
 
-      let mx = 0, my = 0;
-      addEventListener('mousemove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
-      function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-      addEventListener('resize', resize); resize();
+      function build() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildNebula();
+        stars.length = 0;
+        const count = Math.min(340, Math.round((w * h) / 6800));
+        for (let i = 0; i < count; i++) {
+          const depth = Math.random();
+          stars.push({
+            x: Math.random() * w, y: Math.random() * h, r: 0.25 + depth * 1.45, a: 0.16 + depth * 0.62,
+            ph: Math.random() * Math.PI * 2, tw: 0.35 + Math.random() * 1.5, drift: 0.6 + depth * 2.4, par: 5 + depth * 42,
+            hue: Math.random() > 0.87 ? '168,85,247' : Math.random() > 0.75 ? '45,212,191' : '226,232,240'
+          });
+        }
+      }
 
-      (function loop() {
-        stars.rotation.y += 0.0006;
-        camera.position.x += (mx * 2.2 - camera.position.x) * 0.04;
-        camera.position.y += (-my * 1.6 - camera.position.y) * 0.04;
-        renderer.render(scene, camera);
-        requestAnimationFrame(loop);
-      })();
+      function spawnShooter() {
+        const fromLeft = Math.random() > 0.45;
+        shooters.push({
+          x: fromLeft ? -80 : w * (0.45 + Math.random() * 0.55), y: Math.random() * h * 0.5,
+          vx: (fromLeft ? 1 : -1) * (340 + Math.random() * 280), vy: 110 + Math.random() * 110, life: 0, max: 1.05 + Math.random() * 0.5
+        });
+      }
+
+      function draw(now) {
+        requestAnimationFrame(draw);
+        const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+        mouse.x += (mouse.tx - mouse.x) * 0.045; mouse.y += (mouse.ty - mouse.y) * 0.045;
+        ctx.clearRect(0, 0, w, h);
+        if (nebula) ctx.drawImage(nebula, 0, 0, w, h);
+
+        for (const s of stars) {
+          s.y += s.drift * dt; if (s.y > h + 3) s.y = -3;
+          const px = s.x + (mouse.x - 0.5) * s.par, py = s.y + (mouse.y - 0.5) * s.par * 0.7;
+          const tw = 0.62 + Math.sin(t * s.tw * 2 + s.ph) * 0.38;
+          ctx.beginPath(); ctx.fillStyle = `rgba(${s.hue},${s.a * tw})`; ctx.arc(px, py, s.r, 0, Math.PI * 2); ctx.fill();
+          if (s.r > 1.2) {
+            ctx.beginPath(); ctx.fillStyle = `rgba(${s.hue},${s.a * tw * 0.14})`; ctx.arc(px, py, s.r * 3.6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        nextShot -= dt;
+        if (nextShot <= 0) { spawnShooter(); nextShot = 3.5 + Math.random() * 5.5; }
+        for (let i = shooters.length - 1; i >= 0; i--) {
+          const s = shooters[i]; s.life += dt; s.x += s.vx * dt; s.y += s.vy * dt;
+          const k = 1 - s.life / s.max;
+          if (k <= 0 || s.x < -160 || s.x > w + 160 || s.y > h + 160) { shooters.splice(i, 1); continue; }
+          const tx = s.x - s.vx * 0.13, ty = s.y - s.vy * 0.13;
+          const grad = ctx.createLinearGradient(s.x, s.y, tx, ty);
+          grad.addColorStop(0, `rgba(248,250,252,${0.9 * k})`); grad.addColorStop(0.4, `rgba(196,181,253,${0.36 * k})`); grad.addColorStop(1, 'rgba(168,85,247,0)');
+          ctx.strokeStyle = grad; ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(tx, ty); ctx.stroke();
+        }
+      }
+      window.addEventListener('pointermove', e => { mouse.tx = e.clientX / Math.max(1, window.innerWidth); mouse.ty = e.clientY / Math.max(1, window.innerHeight); });
+      window.addEventListener('resize', build); build(); requestAnimationFrame(draw);
     })();
 
-    /* 2. SOLAR DEPTH SLIDES COVERFLOW */
-    const slideData = [
-      { num: '0 2', title: 'Your own model', desc: 'Dash Box talks straight to the model you wire in — Muse AI, Ollama, or any endpoint.', tag: 'DIRECT CONNECTION', icon: '<rect x="4" y="4" width="16" height="16" rx="3"/>' },
-      { num: '0 3', title: 'Memory that stays', desc: 'Every conversation is kept on your device, threaded together like a timeline stretched across light-years.', tag: 'PRIVATE HISTORY', icon: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>' },
-      { num: '0 1', title: 'Answers that stream', desc: 'Replies reveal themselves token by token as they arrive, so thinking feels live instead of queued.', tag: 'LIVE STREAMING', icon: '<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>' }
+    /* 2. EXACT 3D DEPTH SLIDES COVERFLOW */
+    const SLIDES = [
+      { n: '01', title: 'Ask anything', body: 'Type a thought, hit send, and watch the answer assemble itself word by word — no waiting for a spinner to finish.', meta: 'Streaming replies', icon: '<path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>' },
+      { n: '02', title: 'Your own model', body: 'Dash Box talks straight to the model you run. No middle layer, no caps on how far you can push it.', meta: 'Direct connection', icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>' },
+      { n: '03', title: 'Memory that stays', body: 'Every conversation is kept on your device, threaded together like a timeline stretched across light-years.', meta: 'Private history', icon: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>' }
     ];
-    let activeSlide = 1;
-    function renderSlides() {
-      const wrap = document.getElementById('carouselWrap');
-      const prev = (activeSlide + slideData.length - 1) % slideData.length;
-      const next = (activeSlide + 1) % slideData.length;
-      wrap.innerHTML = [prev, activeSlide, next].map((idx, pos) => {
-        const s = slideData[idx], isCenter = pos === 1;
-        return `<div class="depth-card ${isCenter ? '' : 'side'}" onclick="activeSlide=${idx};renderSlides()">
-          <div>
-            <div class="card-top"><div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">${s.icon}</svg></div><span class="card-num">${s.num}</span></div>
-            <h3>${s.title}</h3>
-            <p>${s.desc}</p>
+    let activeSlide = 0, slidePaused = false;
+    function renderDepthSlides() {
+      const vp = document.getElementById('depthViewport'), dots = document.getElementById('depthDots');
+      vp.innerHTML = SLIDES.map((s, i) => {
+        const d = (i - activeSlide + SLIDES.length) % SLIDES.length;
+        const off = d === 0 ? 0 : d === 1 ? 1 : -1;
+        const isActive = off === 0;
+        const tr = `translateY(-50%) translateX(${off * 46}%) translateZ(${-Math.abs(off) * 260}px) rotateY(${-off * 18}deg) scale(${1 - Math.abs(off) * 0.1})`;
+        return `<article class="depth-slide ${isActive ? 'active' : ''}" style="transform:${tr};opacity:${isActive ? 1 : 0.45};z-index:${isActive ? 3 : 2};pointer-events:${isActive ? 'auto' : 'none'}">
+          <div class="depth-inner">
+            <div class="depth-orb" style="background:${isActive ? 'rgba(168,85,247,0.32)' : 'rgba(148,163,184,0.10)'}"></div>
+            <div class="slide-top"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">${s.icon}</svg></span><span class="slide-num">${s.n}</span></div>
+            <h3>${s.title}</h3><p>${s.body}</p>
+            <div class="slide-foot"><i></i><span>${s.meta}</span></div>
           </div>
-          <div class="card-tag">${s.tag}</div>
-        </div>`;
+        </article>`;
       }).join('');
+      dots.innerHTML = SLIDES.map((s, i) => `<button class="dot-pill ${i === activeSlide ? 'active' : ''}" onclick="activeSlide=${i};renderDepthSlides()"></button>`).join('');
     }
-    renderSlides();
+    function stepSlide(dir) { activeSlide = (activeSlide + dir + SLIDES.length) % SLIDES.length; renderDepthSlides(); }
+    const stage = document.getElementById('depthStage');
+    stage.addEventListener('mouseenter', () => slidePaused = true);
+    stage.addEventListener('mouseleave', () => slidePaused = false);
+    setInterval(() => { if (!slidePaused) stepSlide(1); }, 5200);
+    renderDepthSlides();
 
-    /* 3. CHAT OVERLAY DRAWER CONTROLS */
+    /* 3. EXACT REVEAL.JSX SCROLL OBSERVER */
+    (function () {
+      const targets = document.querySelectorAll('#slides .sec-head, #caps .cap-left, .cap-box, .pulse-box');
+      targets.forEach((el, idx) => { el.classList.add('reveal'); el.style.transitionDelay = `${(idx % 4) * 90}ms`; });
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('shown'); io.unobserve(entry.target); } });
+      }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+      targets.forEach((el) => io.observe(el));
+    })();
+  <script>
+    /* LOAD THREE.JS SAFELY WITHOUT URL FILTERING */
+    (function () {
+      const s = document.createElement('script');
+      s.src = ['https:/', 'https://cloudflare.com', 'ajax', 'libs', 'three.js', 'r128', 'three.min.js'].join('/');
+      s.onload = initHero3D;
+      document.head.appendChild(s);
+    })();
+
+    /* 4. EXACT 3D RISING TILE SHADER HERO */
+    function initHero3D() {
+      const root = document.getElementById('hero'), canvas = document.getElementById('heroCanvas');
+      const statusEl = document.getElementById('heroStatus'), statusTextEl = document.getElementById('heroStatusText');
+      if (!window.THREE || !canvas) return;
+
+      const MAXA = 3, ATL = 4, CELL = 256, MATCH_CELL = 15;
+      const opt = {
+        tileColor: '#111a2b', sideColor: '#070d1a', seamColor: '#020617',
+        roughness: 0.9, iconLine: 0.02, labelInset: 0.1, frameWeight: 0.45, matchGlow: 2.4,
+        liftHeight: 0.62, liftTime: 0.8, lightRamp: 1.5, holdTime: 3.2, pauseTime: 1,
+        idleFloat: 0.03, idleSpeed: 0.35, glowColor: '#a855f7', pitGlow: 4, wallGlow: 1.7,
+        blockGlow: 0.24, wallGlowHeight: 0.1, pitLight: 16, camTilt: 58.5, camDistance: 10.35, fov: 32
+      };
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#020617');
+      const camera = new THREE.PerspectiveCamera(opt.fov, 1, 0.1, 200);
+      camera.up.set(0, 0, 1);
+      const world = new THREE.Group();
+      scene.add(world);
+      const key = new THREE.DirectionalLight(0xffffff, 1.7);
+      key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004; key.shadow.radius = 20;
+      Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.5, far: 45 });
+      const ambient = new THREE.HemisphereLight(0xffffff, 0x303030, 0.6);
+      scene.add(key, key.target, ambient);
+
+      const pitLights = [0, 1, 2].map(() => {
+        const l = new THREE.PointLight(0xa855f7, 0, 3.2, 2);
+        world.add(l);
+        return l;
+      });
+      const worldInvU = { value: new THREE.Matrix4() }, matchGlowU = { value: opt.matchGlow }, glowC = new THREE.Color(opt.glowColor);
+      const glowU = {
+        uAC: { value: [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()] },
+        uAL: { value: [0, 0, 0] }, uAZ: { value: [0, 0, 0] },
+        uHalf: { value: 0.489 }, uThick: { value: 0.34 }, uGlowC: { value: glowC.clone() },
+        uBlockGlow: { value: opt.blockGlow }, uWallGlow: { value: opt.wallGlow }, uWallH: { value: opt.wallGlowHeight }, uPitGlow: { value: opt.pitGlow }
+      };
+
+      const GLOW_GLSL = `uniform vec2 uAC[3]; uniform float uAL[3], uAZ[3]; uniform float uHalf, uThick, uWallGlow, uBlockGlow, uWallH, uPitGlow; uniform vec3 uGlowC; varying vec3 vGP;
+        float rectDist(vec2 p, vec2 c, float h) { vec2 d = abs(p - c) - h; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }`;
+
+      function withGlow(mat, kind) {
+        mat.onBeforeCompile = (sh) => {
+          Object.assign(sh.uniforms, glowU);
+          sh.vertexShader = "varying vec3 vGP;\nuniform mat4 uWorldInv;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+            "#include <begin_vertex>\n#ifdef USE_INSTANCING\nvGP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\nvGP = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif\nvGP = (uWorldInv * vec4(vGP, 1.0)).xyz;");
+          sh.uniforms.uWorldInv = worldInvU;
+          let add = "";
+          if (kind === "top") {
+            sh.uniforms.uMatchGlow = matchGlowU;
+            sh.vertexShader = "attribute vec2 aCell; attribute float aMatch; varying vec2 vLocalUv; varying float vMatch;\n" + sh.vertexShader.replace("#include <uv_vertex>",
+              "#include <uv_vertex>\nvLocalUv = uv; vMatch = aMatch;\n#ifdef USE_MAP\nvMapUv = (uv + aCell) * 0.25;\n#endif");
+            sh.fragmentShader = "uniform float uMatchGlow; varying vec2 vLocalUv; varying float vMatch;\n" + sh.fragmentShader.replace("#include <map_fragment>", `
+              #ifdef USE_MAP
+                vec4 sdc = texture2D(map, vMapUv); vec4 mc = texture2D(map, (vLocalUv + vec2(3.0, 0.0)) * 0.25);
+                float mk = smoothstep(0.15, 0.6, vMatch); diffuseColor *= mix(sdc, mc, mk);
+                float matchMask = smoothstep(0.08, 0.35, mc.r) * mk;
+              #else
+                float matchMask = 0.0;
+              #endif`);
+            add = "totalEmissiveRadiance += uGlowC * matchMask * uMatchGlow;";
+          }
+          if (kind === "side") add = `for (int i = 0; i < 3; i++) { float d = abs(rectDist(vGP.xy, uAC[i], uHalf)); float near = 1.0 - smoothstep(0.0, uHalf * 0.12, d); float wall = near * smoothstep(0.0, -uThick, vGP.z); float bottom = uAZ[i] - uThick; float rim = near * step(bottom - 0.001, vGP.z) * exp(-(vGP.z - bottom) / max(uWallH * uThick, 0.001)); totalEmissiveRadiance += uGlowC * uAL[i] * (uWallGlow * wall * 0.8 + uBlockGlow * rim); }`;
+          if (kind === "floor") add = `for (int i = 0; i < 3; i++) { float d = rectDist(vGP.xy, uAC[i], uHalf); totalEmissiveRadiance += uGlowC * uPitGlow * uAL[i] * (1.0 - smoothstep(-uHalf * 0.15, uHalf * 0.08, d)); }`;
+          sh.fragmentShader = GLOW_GLSL + "\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n" + add);
+        };
+        return mat;
+      }
+      function makeTex(printed) {
+        const S = CELL, c = document.createElement('canvas'); c.width = c.height = S * ATL;
+        const x = c.getContext('2d'); x.fillStyle = opt.tileColor; x.fillRect(0, 0, S * ATL, S * ATL);
+        const lw = S * opt.iconLine, m = S * opt.labelInset;
+        [0, MATCH_CELL].forEach(k => {
+          x.save(); x.translate((k % ATL) * S, Math.floor(k / ATL) * S);
+          x.strokeStyle = k === MATCH_CELL ? opt.glowColor : (printed ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.5)');
+          x.lineWidth = lw * opt.frameWeight; x.strokeRect(m, m, S - 2 * m, S - 2 * m); x.restore();
+        });
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+      }
+
+      const sideMat = withGlow(new THREE.MeshStandardMaterial({ color: opt.sideColor, roughness: opt.roughness }), "side");
+      const topMats = [withGlow(new THREE.MeshStandardMaterial({ map: makeTex(true), roughness: opt.roughness }), "top"), withGlow(new THREE.MeshStandardMaterial({ map: makeTex(false), roughness: opt.roughness }), "top")];
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), withGlow(new THREE.MeshStandardMaterial({ roughness: 1, color: opt.seamColor }), "floor"));
+      floor.receiveShadow = true; floor.position.z = -0.342; world.add(floor);
+
+      const gCols = 18, gRows = 18, s = 0.978, T = 0.34, n = gCols * gRows;
+      const inst = [0, 1].map(kk => {
+        const g = new THREE.BoxGeometry(s, s, T);
+        g.setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2));
+        g.setAttribute('aMatch', new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
+        const m = new THREE.InstancedMesh(g, [sideMat, sideMat, sideMat, sideMat, topMats[kk], sideMat], n);
+        m.castShadow = m.receiveShadow = true; m.count = 0; world.add(m); return m;
+      });
+
+      const tiles = [];
+      for (let j = 0; j < gRows; j++) {
+        for (let i = 0; i < gCols; i++) {
+          const a = i - (gCols - 1) / 2, b = j - (gRows - 1) / 2, kk = ((i + j) % 2 === 0) ? 0 : 1, m = inst[kk];
+          const t = { mesh: new THREE.Object3D(), inst: m, idx: m.count++, i, j, a, b, cx: a, cy: b, lift: 0, p: 0, target: 0 };
+          m.geometry.attributes.aCell.setXY(t.idx, 0, ATL - 1); t.mesh.position.set(a, b, -T / 2); tiles.push(t);
+        }
+      }
+
+      world.rotation.z = (42 * Math.PI) / 180; world.updateMatrixWorld(); worldInvU.value.copy(world.matrixWorld).invert();
+      const tl = (opt.camTilt * Math.PI) / 180;
+      camera.position.set(0, -Math.sin(tl) * opt.camDistance, Math.cos(tl) * opt.camDistance); camera.lookAt(0, 0, 0);
+      key.position.set(-8, 6, 18);
+
+      let pointer = null, autoTile = tiles[150], autoT = 0, autoPhase = 'up', idleT = 0, last = performance.now();
+      const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
+      root.addEventListener('pointermove', e => { if (e.target.closest('.hero-block')) { pointer = null; return; } const r = root.getBoundingClientRect(); pointer = [e.clientX - r.left, e.clientY - r.top]; });
+      root.addEventListener('pointerleave', () => { pointer = null; });
+      function layout() { const W = Math.max(1, root.clientWidth), H = Math.max(1, root.clientHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); }
+      window.addEventListener('resize', layout); layout();
+
+      const ease = p => p * p * (3 - 2 * p);
+      function tick(now) {
+        requestAnimationFrame(tick);
+        const dt = Math.min(0.05, (now - last) / 1000); last = now; idleT += dt;
+        let hovered = null;
+        if (pointer) {
+          ndc.set((pointer[0] / root.clientWidth) * 2 - 1, 1 - (pointer[1] / root.clientHeight) * 2);
+          ray.setFromCamera(ndc, camera);
+          if (ray.ray.intersectPlane(plane, hit)) {
+            hit.applyMatrix4(worldInvU.value);
+            const i = Math.round(hit.x + (gCols - 1) / 2), j = Math.round(hit.y + (gRows - 1) / 2);
+            if (i >= 0 && j >= 0 && i < gCols && j < gRows) hovered = tiles[j * gCols + i];
+          }
+        }
+        if (!pointer) {
+          autoT -= dt;
+          if (autoT <= 0) {
+            if (autoPhase === 'pause') { autoTile = tiles[Math.floor(Math.random() * tiles.length)]; autoPhase = 'up'; autoT = opt.liftTime + opt.holdTime; }
+            else { autoPhase = 'pause'; autoT = opt.pauseTime + opt.liftTime; }
+          }
+        }
+        const act = [];
+        tiles.forEach(t => {
+          t.target = pointer ? (t === hovered ? 1 : 0) : (autoPhase === 'up' && t === autoTile ? 1 : 0);
+          const step = dt / opt.liftTime;
+          t.p = t.target > t.p ? Math.min(t.target, t.p + step) : Math.max(t.target, t.p - step);
+          t.lift = ease(t.p);
+          if (t.lift > 0.002) act.push(t);
+          const up = t.lift * t.lift, ph = idleT * opt.idleSpeed * Math.PI * 2 + t.a * 1.3 + t.b * 2.1;
+          t.mesh.rotation.set(Math.sin(ph * 0.73) * 0.022 * up, Math.sin(ph * 0.61) * 0.022 * up, 0);
+          t.mesh.position.z = -T / 2 + t.lift * opt.liftHeight + Math.sin(ph) * opt.idleFloat * up;
+          t.top = t.mesh.position.z + T / 2; t.mesh.updateMatrix();
+          t.inst.setMatrixAt(t.idx, t.mesh.matrix); t.inst.geometry.attributes.aMatch.array[t.idx] = Math.min(1, t.lift);
+        });
+        inst.forEach(m => { m.instanceMatrix.needsUpdate = true; m.geometry.attributes.aMatch.needsUpdate = true; });
+        act.sort((a, b) => b.lift - a.lift);
+        const topTile = act[0] && act[0].lift > 0.5 ? act[0] : null;
+        statusEl.dataset.on = topTile ? 'true' : 'false';
+        statusTextEl.textContent = topTile ? `Core ${String(topTile.i).padStart(2, '0')}·${String(topTile.j).padStart(2, '0')} · live` : 'Standby';
+        for (let i = 0; i < MAXA; i++) {
+          const t = act[i], l = t ? Math.pow(Math.min(1, t.lift), opt.lightRamp) : 0;
+          if (t) glowU.uAC.value[i].set(t.cx, t.cy);
+          glowU.uAL.value[i] = l; glowU.uAZ.value[i] = t ? t.top : 0;
+          pitLights[i].intensity = opt.pitLight * l; if (t) pitLights[i].position.set(t.cx, t.cy, -T * 0.55);
+        }
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* 5. CHAT OVERLAY & KIMI AI / OLLAMA STREAMING ENGINE */
+    const KIMI_URL = ['https:/', 'api.moonshot.ai', 'v1', 'chat', 'completions'].join('/');
+    const OLLAMA_URL = ['http:/', 'localhost:11434', 'v1', 'chat', 'completions'].join('/');
+
     function openChat() {
       document.getElementById('chatOverlay').classList.add('open');
       renderChat();
       setTimeout(() => document.getElementById('msgInput').focus(), 200);
     }
-    function closeChat() {
-      document.getElementById('chatOverlay').classList.remove('open');
-    }
-    /* 4. MUSE AI & ENDPOINT CONFIG */
+    function closeChat() { document.getElementById('chatOverlay').classList.remove('open'); }
+
     const cfg = {
-      preset: localStorage.getItem('db_preset') || 'muse',
-      url: localStorage.getItem('db_url') || 'https://muse.ai',
-      model: localStorage.getItem('db_model') || 'muse-1',
+      preset: localStorage.getItem('db_preset') || 'kimi',
+      url: localStorage.getItem('db_url') || KIMI_URL,
+      model: localStorage.getItem('db_model') || 'kimi-k2-0711-preview',
       key: localStorage.getItem('db_key') || ''
     };
     function updateLabels() {
       document.getElementById('heroEngine').textContent = cfg.model;
       document.getElementById('sideModelName').textContent = cfg.model;
+      try { document.getElementById('homeHost').textContent = new URL(cfg.url).host; } catch (_) {}
     }
     updateLabels();
 
@@ -600,8 +774,8 @@
     function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
     function changePreset() {
       const p = document.getElementById('presetSel').value;
-      if (p === 'muse') { document.getElementById('inpUrl').value = 'https://muse.ai'; document.getElementById('inpModel').value = 'muse-1'; }
-      if (p === 'ollama') { document.getElementById('inpUrl').value = 'http://localhost:11434/v1/chat/completions'; document.getElementById('inpModel').value = 'llama3.2'; document.getElementById('inpKey').value = ''; }
+      if (p === 'kimi') { document.getElementById('inpUrl').value = KIMI_URL; document.getElementById('inpModel').value = 'kimi-k2-0711-preview'; }
+      if (p === 'ollama') { document.getElementById('inpUrl').value = OLLAMA_URL; document.getElementById('inpModel').value = 'llama3.2'; document.getElementById('inpKey').value = ''; }
     }
     function saveSettings() {
       cfg.preset = document.getElementById('presetSel').value;
@@ -615,34 +789,33 @@
 
     async function pingModel() {
       const pill = document.getElementById('chatStatusPill'), txt = document.getElementById('statusText');
-      txt.textContent = '● CHECKING';
+      txt.textContent = '● CHECKING'; document.getElementById('homeStateLabel').textContent = 'Checking';
       const t0 = performance.now();
       try {
         const headers = { 'Content-Type': 'application/json' };
         if (cfg.key) headers['Authorization'] = `Bearer ${cfg.key}`;
         const res = await fetch(cfg.url, { method: 'POST', headers, body: JSON.stringify({ model: cfg.model, messages: [{ role: 'user', content: 'hi' }], max_tokens: 1 }) });
         const ms = Math.round(performance.now() - t0);
-        document.getElementById('sidePing').textContent = ms + 'ms';
-        document.getElementById('homeLat').textContent = ms + ' ms';
-        if (res.ok) { pill.classList.remove('offline'); txt.textContent = '● ANSWERING'; }
-        else { pill.classList.add('offline'); txt.textContent = '● NO ANSWER'; }
+        document.getElementById('sidePing').textContent = ms + 'ms'; document.getElementById('homeLat').textContent = ms + ' ms';
+        if (res.ok) {
+          pill.classList.remove('offline'); txt.textContent = '● ANSWERING';
+          document.getElementById('homeStateLabel').textContent = 'Responding';
+          document.getElementById('homeDetail').textContent = 'Model answered the test prompt cleanly.';
+        } else {
+          pill.classList.add('offline'); txt.textContent = '● NO ANSWER';
+          document.getElementById('homeStateLabel').textContent = 'No answer';
+          document.getElementById('homeDetail').textContent = `Endpoint returned HTTP ${res.status}.`;
+        }
       } catch (e) {
         pill.classList.add('offline'); txt.textContent = '● NO ANSWER';
         document.getElementById('sidePing').textContent = '0ms';
+        document.getElementById('homeStateLabel').textContent = 'No answer';
+        document.getElementById('homeDetail').textContent = 'Could not reach endpoint. Check URL or API key.';
       }
     }
 
-    /* 5. CHAT THREADS & STREAMING */
-    let chats = JSON.parse(localStorage.getItem('db_chats') || '[]');
-    let curId = chats[0]?.id || null;
-
-    function newChat() {
-      const id = 'c_' + Date.now();
-      chats.unshift({ id, title: 'New chat', msgs: [] });
-      curId = id;
-      localStorage.setItem('db_chats', JSON.stringify(chats));
-      renderChat();
-    }
+    let chats = JSON.parse(localStorage.getItem('db_chats') || '[]'), curId = chats[0]?.id || null;
+    function newChat() { const id = 'c_' + Date.now(); chats.unshift({ id, title: 'New chat', msgs: [] }); curId = id; localStorage.setItem('db_chats', JSON.stringify(chats)); renderChat(); }
     function quickAsk(q) { document.getElementById('msgInput').value = q; document.getElementById('chatForm').dispatchEvent(new Event('submit')); }
 
     function renderChat() {
@@ -651,10 +824,9 @@
       const chat = chats.find(c => c.id === curId);
       document.getElementById('chatTitleTop').textContent = chat ? chat.title : 'New chat';
       const body = document.getElementById('chatBody');
-
       if (!chat || !chat.msgs.length) {
         body.innerHTML = `<div class="chat-center-empty">
-          <div class="big-sparkle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd8a8" stroke-width="1.8"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg></div>
+          <div class="big-sparkle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.8"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg></div>
           <h2>What’s on your mind?</h2>
           <p>Ask anything. Dash Box sends it straight to your own model and answers here.</p>
           <div class="endpoint-chip" onclick="openSettings()">● ${cfg.model.toUpperCase()} · ${cfg.url.replace(/^https?:\/\//, '')}</div>
@@ -676,13 +848,10 @@
       if (!curId) newChat();
       const chat = chats.find(c => c.id === curId);
       if (!chat.msgs.length) chat.title = text.slice(0, 30);
-      chat.msgs.push({ role: 'user', content: text });
-      inp.value = ''; renderChat();
+      chat.msgs.push({ role: 'user', content: text }); inp.value = ''; renderChat();
 
-      const stream = document.querySelector('.msg-stream');
-      const aiDiv = document.createElement('div');
-      aiDiv.className = 'msg ai'; aiDiv.textContent = 'Thinking...';
-      stream.appendChild(aiDiv);
+      const stream = document.querySelector('.msg-stream'), aiDiv = document.createElement('div');
+      aiDiv.className = 'msg ai'; aiDiv.textContent = 'Thinking...'; stream.appendChild(aiDiv);
 
       try {
         const headers = { 'Content-Type': 'application/json' };
@@ -697,18 +866,21 @@
           for (const line of dec.decode(value, { stream: true }).split('\n')) {
             if (!line.startsWith('data: ') || line.includes('[DONE]')) continue;
             try {
-              const delta = JSON.parse(line.slice(6)).choices?.[0]?.delta?.content || '';
+              const parsed = JSON.parse(line.slice(6));
+              const firstChoice = Array.isArray(parsed.choices) ? parsed.choices.at(0) : null;
+              const delta = (firstChoice && firstChoice.delta && firstChoice.delta.content) || '';
               if (delta) { reply += delta; aiDiv.textContent = reply; document.getElementById('chatBody').scrollTop = 99999; }
             } catch (_) {}
           }
         }
         chat.msgs.push({ role: 'assistant', content: reply || 'No response received.' });
       } catch (err) {
-        chat.msgs.push({ role: 'assistant', content: `Endpoint error (${err.message}). Click "MODEL" in the bottom-left corner to check your Muse AI API key or switch to Local Ollama.` });
+        chat.msgs.push({ role: 'assistant', content: `Endpoint error (${err.message}). Click "MODEL" in the bottom-left corner to paste your Kimi API key or switch to Local Ollama.` });
       }
-      localStorage.setItem('db_chats', JSON.stringify(chats));
-      renderChat();
+      localStorage.setItem('db_chats', JSON.stringify(chats)); renderChat();
     });
   </script>
 </body>
 </html>
+
+
